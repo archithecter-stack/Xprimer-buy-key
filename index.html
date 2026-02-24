@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PutraXPrimer VIP</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Roboto:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Playfair Display','Roboto',sans-serif;}
+body{
+    height:100vh;
+    background:linear-gradient(-45deg,#1a0000,#000000,#3a0000,#2b0000);
+    background-size:400% 400%;
+    animation:gradientBG 15s ease infinite;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    color:white;
+    overflow:hidden;
+}
+@keyframes gradientBG{0%{background-position:0% 50%;}50%{background-position:100% 50%;}100%{background-position:0% 50%;}}
+.container{
+    width:100%; max-width:550px;
+    background:rgba(30,0,0,0.95);
+    padding:50px;
+    border-radius:25px;
+    border:2px solid gold;
+    box-shadow:0 0 50px rgba(255,215,0,0.5);
+    text-align:center;
+}
+h1{
+    font-size:36px;
+    margin-bottom:15px;
+    background:linear-gradient(90deg,gold,red,gold);
+    background-size:200% auto;
+    -webkit-background-clip:text;
+    -webkit-text-fill-color:transparent;
+    animation:shine 4s linear infinite;
+}
+@keyframes shine{to{background-position:200% center;}}
+.subtitle{margin-bottom:30px;color:#ddd;font-size:18px;}
+input,select{
+    width:100%;
+    padding:15px;
+    margin:15px 0;
+    border-radius:12px;
+    border:1px solid gold;
+    background:#1a0000;
+    color:white;
+    font-size:16px;
+}
+input:focus,select:focus{outline:none;box-shadow:0 0 15px red;}
+.price{font-size:20px;margin-top:10px;color:gold;font-weight:bold;}
+button{
+    width:100%;
+    padding:16px;
+    margin-top:25px;
+    border-radius:12px;
+    border:none;
+    background:linear-gradient(90deg,gold,red,gold);
+    background-size:200% auto;
+    color:black;
+    font-weight:bold;
+    font-size:18px;
+    cursor:pointer;
+    animation:shine 5s linear infinite;
+}
+button:hover{transform:scale(1.05);}
+.top-notif{
+    position:fixed;
+    top:-100px;
+    left:50%;
+    transform:translateX(-50%);
+    padding:18px 35px;
+    border-radius:12px;
+    font-weight:bold;
+    background:linear-gradient(90deg,gold,red,gold);
+    background-size:200% auto;
+    animation:shine 4s linear infinite;
+    color:black;
+    box-shadow:0 0 25px gold;
+    transition:0.5s ease;
+    z-index:9999;
+}
+.loading-box{
+    position:fixed;
+    top:50%;
+    left:50%;
+    transform:translate(-50%,-50%);
+    background:rgba(0,0,0,0.9);
+    padding:30px 50px;
+    border-radius:20px;
+    border:2px solid gold;
+    box-shadow:0 0 40px rgba(255,215,0,0.6);
+    text-align:center;
+    display:none;
+    z-index:10000;
+    font-size:18px;
+    color:white;
+}
+.loading-dots span{
+    display:inline-block;
+    animation:blink 1s infinite;
+}
+.loading-dots span:nth-child(2){animation-delay:0.2s;}
+.loading-dots span:nth-child(3){animation-delay:0.4s;}
+@keyframes blink{0%,80%,100%{opacity:0;}40%{opacity:1;}}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>PutraXPrimerV2</h1>
+<div class="subtitle">Buy Key Akses</div>
+
+<input type="text" id="username" placeholder="Username Telegram (@username)">
+<select id="paket" onchange="updateHarga()">
+    <option value="">-- Pilih Paket --</option>
+    <option value="Basic">Basic - 7 Hari</option>
+    <option value="Premium">Premium - 30 Hari</option>
+    <option value="Lifetime">Lifetime - Permanent</option>
+</select>
+<div class="price" id="harga">Harga: -</div>
+<button onclick="kirim()">BELI SEKARANG</button>
+
+<div class="footer">© Team : XPrimer Project</div>
+</div>
+
+<div class="loading-box" id="loadingBox"></div>
+
+<script>
+let hargaPaket={"Basic":20000,"Premium":50000,"Lifetime":150000};
+
+function updateHarga(){
+    let paket=document.getElementById("paket").value;
+    let harga=hargaPaket[paket];
+    document.getElementById("harga").innerHTML=harga?"Harga: Rp "+harga.toLocaleString("id-ID"):"Harga: -";
+}
+
+function showTopNotification(msg){
+    const notif=document.createElement("div");
+    notif.className="top-notif"; notif.innerText=msg;
+    document.body.appendChild(notif);
+    setTimeout(()=>{notif.style.top="30px";},100);
+    setTimeout(()=>{notif.style.top="-100px";setTimeout(()=>notif.remove(),500);},4000);
+}
+
+async function kirim(){
+    let username=document.getElementById("username").value.trim();
+    let paket=document.getElementById("paket").value;
+    if(!username||!paket){showTopNotification("Isi username & paket!");return;}
+    
+    const loadingBox=document.getElementById("loadingBox");
+    loadingBox.style.display="block";
+    
+    // Step 1: Menghubungkan sistem ke Admin (5 detik)
+    loadingBox.innerHTML=`Menghubungkan sistem ke Admin<span class="loading-dots"> <span>.</span><span>.</span><span>.</span></span>`;
+    await new Promise(r=>setTimeout(r,5000));
+    
+    // Step 2: Mempersiapkan data pesanan (2 detik)
+    loadingBox.innerHTML=`Mempersiapkan data pesanan<span class="loading-dots"> <span>.</span><span>.</span><span>.</span></span>`;
+    await new Promise(r=>setTimeout(r,2000));
+    
+    // Step 3: Mengirim pesanan ke Admin (2 detik)
+    loadingBox.innerHTML=`Mengirim pesanan ke Admin<span class="loading-dots"> <span>.</span><span>.</span><span>.</span></span>`;
+    await new Promise(r=>setTimeout(r,2000));
+    
+    // Kirim ke Telegram
+    const token="8643151328:AAHFW_BfxydPJS9NGS_XVCf6CksOyGqKNds"; // ganti token
+    const chat_id="8212966386"; // ganti chat ID
+    const text=`ORDER|${username}|${paket}`;
+    try{
+        await fetch(`https://api.telegram.org/bot${token}/sendMessage`,{
+            method:"POST",
+            headers:{"Content-Type":"application/json"},
+            body:JSON.stringify({chat_id,text})
+        });
+        showTopNotification("🎉 Pesanan berhasil dikirim ke Admin!");
+    }catch(e){
+        showTopNotification("❌ Gagal mengirim pesanan!");
+        console.error(e);
+    }
+    
+    loadingBox.style.display="none";
+    document.getElementById("username").value="";
+    document.getElementById("paket").value="";
+    document.getElementById("harga").innerHTML="Harga: -";
+}
+</script>
+</body>
+</html>
